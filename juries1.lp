@@ -117,6 +117,11 @@ categoryRank(assistant, 1).
  department, where at least one of the jury members must be from the scientific commission of the
  course (either the appointed main examiner or the president). *%
 
+%* First Try (No answer because i think i am saying that both need to be from scientific commision, or because of the not prof section) *%
+%* :- thesis(T,S,1), not prof(S,_,_,_), president(T,P,_), prof(P,_,_,0).
+:- thesis(T,S,1), not prof(S,_,_,_), mainEx(T,E,_), prof(E,_,_,0). *%
 
+%* Second Try (Prohibiting both the president and the main examiner not being in the comission, so it only leaves the cases where at least one of them is present)*%
+:- thesis(T,S,1), not prof(S,_,_,_), president(T,P,_), mainEx(T,E,_), prof(P,_,_,0), prof(E,_,_,0).
 
 #show president/3.
