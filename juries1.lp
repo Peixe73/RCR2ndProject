@@ -95,6 +95,9 @@ categoryRank(assistant, 1).
 %This means that for each thesis, theres only one president, so Thesis should be the first parameter and not professor.
 1 { president(T,P,CR) : prof(P,C,_,_), categoryRank(C, CR) } 1 :- thesis(T,_,_).
 
+%* Showing the category of the president, instead of the raw number of the rank of the respective category *%
+presidentReadable(T,P,C) :- president(T,P,CR), categoryRank(C,CR).
+
 :- president(T,P,CR), thesis(T,S,_), P = S.
 :- president(T,P,CR), coSup(T,C), P = C.
 :- president(T,P,CR), mainEx(T,E,_), P = E.
@@ -128,4 +131,6 @@ categoryRank(assistant, 1).
 :- president(T,P,CRP), thesis(T, S,_), prof(S,CS,_,_), categoryRank(CS, CRS), CRP < CRS.
 :- president(T,P,CRP), thesis(T,_,_), mainEx(T,E,_), prof(E,CE,_,_), categoryRank(CE, CRE), CRP < CRE.
 
-#show president/3.
+#show presidentReadable/3.
+
+%#show president/3.
