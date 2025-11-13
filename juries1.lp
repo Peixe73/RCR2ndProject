@@ -1,5 +1,3 @@
-%* Small Dataset (sample5.lp) *%
-
 prof(p100,full,section2,0).
 prof(p101,assistant,section3,0).
 limit(p101,0).
@@ -66,6 +64,8 @@ mainEx(t10002,p162,assistant).
 mainEx(t10003,p163,assistant).
 mainEx(t10004,p133,assistant).
 
+
+
 %* Solution Begins Here *%
 
 
@@ -95,8 +95,8 @@ categoryRank(assistant, 1).
 %This means that for each thesis, theres only one president, so Thesis should be the first parameter and not professor.
 1 { president(T,P,CR) : prof(P,C,_,_), categoryRank(C, CR) } 1 :- thesis(T,_,_).
 
-%* Showing the category of the president, instead of the raw number of the rank of the respective category *%
-presidentReadable(T,P,C) :- president(T,P,CR), categoryRank(C,CR).
+%* Showing the category of the president, instead of the raw number of the rank of the respective category (Still needs Tweaking, not showing all models) *%
+% presidentReadable(T,P,C) :- president(T,P,CR), categoryRank(C,CR).
 
 :- president(T,P,CR), thesis(T,S,_), P = S.
 :- president(T,P,CR), coSup(T,C), P = C.
@@ -131,6 +131,20 @@ presidentReadable(T,P,C) :- president(T,P,CR), categoryRank(C,CR).
 :- president(T,P,CRP), thesis(T, S,_), prof(S,CS,_,_), categoryRank(CS, CRS), CRP < CRS.
 :- president(T,P,CRP), thesis(T,_,_), mainEx(T,E,_), prof(E,CE,_,_), categoryRank(CE, CRE), CRP < CRE.
 
-#show presidentReadable/3.
+% Now, we also need to pick the president with the highest category possible for each thesis.
+% 1st Try -> We do this by maximizing the global category rank of all the selected presidents. Probably not desired.
+%#maximize { CR,T,P : president(T,P,CR) }.
 
-%#show president/3.
+%* 2nd Try -> Highest Rank per thesis*%
+%* This means that we first need to define the professors eligible for each thesis. Maybe not efficient, because we do the max for every possible case *%
+%maxRank(T,MaxR) :- MaxR = #max { CR : prof(P,C,_,_), categoryRank(C,CR), not thesis(T,P,_), not coSup(T,P), not mainEx(T,P,_) }, thesis(T,_,_).
+%:- president(T,P,CR), maxRank(T,MaxR), CR < MaxR.
+
+%* 3rd Try -> Highest Rank per Thesis (same concept, but trying to refute all possible cases where there exist another case better than the ones we have) *%
+higherRankAvailable(T) :- president(T,_,CR), prof(P2,C2,_,_), categoryRank(C2,CR2), CR2 > CR, not thesis(T,P2,_), not coSup(T,P2), not mainEx(T,P2,_).
+
+:- higherRankAvailable(T).
+
+%#show presidentReadable/3.
+
+#show president/3.
