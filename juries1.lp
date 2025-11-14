@@ -297,7 +297,6 @@ mainEx(t10100,p232,associate).
 mainEx(t10101,p233,assistant).
 
 
-
 %* Solution Begins Here *%
 
 
@@ -335,7 +334,18 @@ categoryRank(assistant, 1).
 %:- president(T,P,CR), coSup(T,C), P = C.
 %:- president(T,P,CR), mainEx(T,E,_), P = E.
 
-1 { president(T,P,CR) : prof(P,C,_,_), categoryRank(C,CR), not thesis(T,P,_), not coSup(T,P), not mainEx(T,P,_) } 1 :- thesis(T,_,_).
+eligible(T,P,CR) :-
+	thesis(T,_,_),
+    prof(P,C,Sec,_),
+    categoryRank(C,CR),
+    not thesis(T,P,_),
+    not coSup(T,P),
+    not mainEx(T,P,_).
+
+%#show eligible/3.
+
+% 1 { president(T,P,CR) : prof(P,C,_,_), categoryRank(C,CR), not thesis(T,P,_), not coSup(T,P), not mainEx(T,P,_), not limit(P,0) } 1 :- thesis(T,_,_).
+1 { president(T,P,CR) : eligible(T,P,CR) } 1 :- thesis(T,_,_).
 
 %* 2 -> If the supervisor or the main examiner are from the department, then the president must not be from the same section of the department *%
 
@@ -344,12 +354,12 @@ categoryRank(assistant, 1).
 :- not consideration2. *%
 
 %* Second Try (Dividing the Expression because of "OR")*%
-:- thesis(T,S,_), president(T,P,CR), prof(S,_,SecS,_), prof(P,_,SecP,_), SecP = SecS.
-:- thesis(T,_,_), mainEx(T,E,_), president(T,P,CR), prof(E,_,SecE,_), prof(P,_,SecP,_), SecP = SecE.	 
+:- thesis(T,S,_), prof(S,_,SecS,_), prof(P,_,SecP,_), president(T,P,_), SecP = SecS.
+:- thesis(T,_,_), mainEx(T,E,_), prof(E,_,SecE,_), prof(P,_,SecP,_), president(T,P,CR), SecP = SecE.	 
 
 %* 3 -> Some professors have a limit of the number of theses they can be assigned to as president. *%
 %* Need to probably test edge cases like limit(P, 0) *%
-:- president(T,P,_), limit(P,0).
+%:- president(T,P,_), limit(P,0).
 :- president(T,P,CR), limit(P,L), L > 0, #count { T1 : president(T1,P,CR1) } > L.
 
 %* 4 -> There is a special category of theses, realized in a company, with a supervisor from outside of the
@@ -369,7 +379,7 @@ categoryRank(assistant, 1).
 
 % Now, we also need to pick the president with the highest category possible for each thesis.
 % 1st Try -> We do this by maximizing the global category rank of all the selected presidents. Probably not desired.
-#maximize { CR,T,P : president(T,P,CR) }.
+% #maximize { CR,T,P : president(T,P,CR) }.
 
 %* 2nd Try -> Highest Rank per thesis*%
 %* This means that we first need to define the professors eligible for each thesis. Maybe not efficient, because we do the max for every possible case *%
@@ -380,6 +390,18 @@ categoryRank(assistant, 1).
 %higherRankAvailable(T) :- president(T,P,CR), prof(P2,C2,_,_), categoryRank(C2,CR2), CR2 > CR, not thesis(T,P2,_), not coSup(T,P2), not mainEx(T,P2,_).
 
 %:- higherRankAvailable(T).
+
+%* 4th Try *%
+%* This seems to work as intended, however it shows other models besides the ones that are maximum ones. Also, on the bigger dataset it isn't instant, which maybe isn't good. *%
+% #maximize { CR,T : president(T,P,CR) }.
+
+%* 5th Try *%
+%* Global Maximum scores accross all theses *%
+maxRank(T, MaxCR) :- 
+    MaxCR = #max { CR : eligible(T,P,CR) }, 
+    thesis(T,_,_).
+
+:- president(T,P,CR), maxRank(T, MaxCR), CR < MaxCR.
 
 %#show presidentReadable/3.
 
