@@ -1,8 +1,3 @@
-
-
-%* Solution Begins Here *%
-
-
 %* Existing Facts *%
 
 %* Prof(idProf, category, section, isInScientificCommission) *%
@@ -64,6 +59,8 @@ eligible(T,P,CR) :-
 %* Third Try *%
 internalSection(T, Sec) :- thesis(T,S,_),    prof(S,_,Sec,_).
 internalSection(T, Sec) :- mainEx(T,E,_),    prof(E,_,Sec,_).
+internalSection(T, none) :- thesis(T,S,_), not prof(S,_,_,_).  % external
+internalSection(T, none) :- mainEx(T,E,_), not prof(E,_,_,_).  % external
 %:- president(T,P,_), internalSection(T,Sec), prof(P,_,Sec,_).
 %* Find eligible presidents outside supervisor/mainEx section *%
 eligibleOutsideSection(T,P,CR) :-
@@ -128,9 +125,19 @@ maxEligible(T, MaxCR) :-
     thesis(T,_,_).
 % The count is for ensuring there is at least one candidate.
 
-:- president(T,P,CR), maxEligible(T, MaxCR), CR < MaxCR.
+maxEligibleCandidate(T,P,CR) :-
+    eligible(T,P,CR),
+    maxEligible(T,MaxCR),
+    CR = MaxCR.
+% Enforce that only max category presidents are chosen
 
+:- president(T,P,CR),
+   maxEligible(T,MaxCR),
+   CR < MaxCR,
+   #count { P2 : maxEligibleCandidate(T,P2,CR2) } > 0,
+   #count { P3 : eligible(T,P3,CR3) } > 0.
 
 %#show presidentReadable/3.
 
-#show president/3.
+%#show president/3.
+#show eligible/3.

@@ -1,4 +1,4 @@
-prof(p1, full, secA, 0). limit(p1, 1).
+prof(p1, full, secA, 0). limit(p1, 2).
 prof(p2, full, secB, 0).
 
 thesis(t1, p2, 0).
