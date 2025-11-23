@@ -2,7 +2,7 @@
 
 %* Prof(idProf, category, section, isInScientificCommission) *%
 %* Limit(idProf, maxThesis) *%
-%* Thesis(idThesis, idProf, isRealizedCompany) *%
+%* Thesis(idThesis, idProf, isRealizedInCompany) *%
 %* coSup(idThesis, idProf) *%
 %* mainEx(idThesis, idProf, category) *%
 
@@ -32,6 +32,22 @@ categoryRank(assistant, 1).
 %:- president(T,P,CR), coSup(T,C), P = C.
 %:- president(T,P,CR), mainEx(T,E,_), P = E.
 
+presidentNeedsToBeFromComission(T) :- thesis(T,P1,1), not prof(P1,_,_,_), mainEx(T,P,_), prof(P,_,_,0).
+
+sameSectionAsSupervisor(T,P) :-
+    thesis(T,S,_),
+    prof(S,_,SecS,_),
+    prof(P,_,SecP,_),
+    SecP = SecS.
+
+sameSectionAsMainEx(T,P) :-
+    mainEx(T,E,_),
+    prof(E,_,SecE,_),
+    prof(P,_,SecP,_),
+    SecP = SecE.
+
+
+
 eligible(T,P,CR) :-
 	thesis(T,_,_),
     prof(P,C,Sec,_),
@@ -39,13 +55,30 @@ eligible(T,P,CR) :-
     not thesis(T,P,_),
     not coSup(T,P),
     not mainEx(T,P,_),
+    not sameSectionAsSupervisor(T,P),
+    not sameSectionAsMainEx(T,P),
     not limit(P,0). % Excluding professors that cannot be president because of limit 0.
 
 %#show eligible/3.
 
-% 1 { president(T,P,CR) : prof(P,C,_,_), categoryRank(C,CR), not thesis(T,P,_), not coSup(T,P), not mainEx(T,P,_), not limit(P,0) } 1 :- thesis(T,_,_).
-1 { president(T,P,CR) : eligible(T,P,CR) } 1 :- thesis(T,_,_).
 
+% 1 { president(T,P,CR) : prof(P,C,_,_), categoryRank(C,CR), not thesis(T,P,_), not coSup(T,P), not mainEx(T,P,_), not limit(P,0) } 1 :- thesis(T,_,_).
+
+
+eligibleComission(T,P,CR) :-
+    eligible(T,P,CR),
+    prof(P,_,_,1).
+
+eligibleToBePresident(T,P,CR) :-
+    presidentNeedsToBeFromComission(T),
+    eligibleComission(T,P,CR).
+
+eligibleToBePresident(T,P,CR) :-
+    not presidentNeedsToBeFromComission(T),
+    eligible(T,P,CR).
+
+
+1 { president(T,P,CR) : eligibleToBePresident(T,P,CR) } 1 :- thesis(T,_,_).
 %* 2 -> If the supervisor or the main examiner are from the department, then the president must not be from the same section of the department *%
 
 %* First Try (No Answers) *%
@@ -64,7 +97,7 @@ internalSection(T, none) :- mainEx(T,E,_), not prof(E,_,_,_).  % external
 %:- president(T,P,_), internalSection(T,Sec), prof(P,_,Sec,_).
 %* Find eligible presidents outside supervisor/mainEx section *%
 eligibleOutsideSection(T,P,CR) :-
-    eligible(T,P,CR),
+    eligibleToBePresident(T,P,CR),
     prof(P,_,SecP,_),
     internalSection(T, SecS),
     SecP != SecS.
@@ -120,13 +153,13 @@ eligibleOutsideSection(T,P,CR) :-
 %* 5th Try *%
 % Compute max category among remaining eligible presidents
 maxEligible(T, MaxCR) :-
-    MaxCR = #max { CR : eligible(T,P,CR) },
-    #count { P : eligible(T,P,CR) } > 0,
+    MaxCR = #max { CR : eligibleToBePresident(T,P,CR) },
+    #count { P : eligibleToBePresident(T,P,CR) } > 0,
     thesis(T,_,_).
 % The count is for ensuring there is at least one candidate.
 
 maxEligibleCandidate(T,P,CR) :-
-    eligible(T,P,CR),
+    eligibleToBePresident(T,P,CR),
     maxEligible(T,MaxCR),
     CR = MaxCR.
 % Enforce that only max category presidents are chosen
@@ -135,9 +168,16 @@ maxEligibleCandidate(T,P,CR) :-
    maxEligible(T,MaxCR),
    CR < MaxCR,
    #count { P2 : maxEligibleCandidate(T,P2,CR2) } > 0,
-   #count { P3 : eligible(T,P3,CR3) } > 0.
+   #count { P3 : eligibleToBePresident(T,P3,CR3) } > 0. 
+
 
 %#show presidentReadable/3.
 
-%#show president/3.
-#show eligible/3.
+#show president/3.
+%#show eligible/3.
+%#show maxEligibleCandidate/3.
+%#show maxEligible/2.
+%#show eligibleToBePresident/3.
+%#show presidentNeedsToBeFromComission/1.
+%#show sameSectionAsMainEx/2.
+%#show sameSectionAsSupervisor/2.

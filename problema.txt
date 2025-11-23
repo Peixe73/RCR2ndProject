@@ -1,0 +1,5 @@
+no juries1, o problema vem do facto de o maxEligible definir que existe um rank3, mas como a tese 
+é externa é necessario haver um professor da comissao, e de todos os professores da comissao, o rank 
+mais alto é 2.
+
+logo, para encontrar os eligibles, temos tbm de definir sé é necessario que seja da comissao ou nao.
