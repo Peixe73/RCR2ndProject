@@ -1,0 +1,31 @@
+Para avisar, eu fiz isto manualmente, pelo que pode induzir em erro. Escolhi os casos de valor máximo, ou seja, só olhei para os professores com max rank (full).
+Soluções Abaixo.
+
+t1: 
+	- p100 não pode pois é da mesma secção do mainEx,
+	- p104 mesma coisa que p100,
+	+ p113
+	- p123 não pelo limite 0.
+	+ p131
+	- p132, não pode pois é da mesma secção do mainEx.
+t2: 
+	- p100
+	- p104
+	+ p113
+	- p123
+	+ p131
+	- p132
+t3:
+	- p100
+	- p104
+	+ p113
+	- p123
+	+ p131
+	- p132
+t4:
+	- p100
+	- p104
+	- p113
+	- p123
+	+ p131
+	- p132

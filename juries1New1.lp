@@ -52,11 +52,13 @@ needsCommission(T) :-
 :- president(T,P,CRP), mainEx(T,E,_),
    prof(E,CE,_,_), categoryRank(CE,CRE), CRP < CRE.
 
-betterPresident(T,CR) :-
+#maximize { CR,T,P : president(T,P,CR) }.
+
+%* betterPresident(T,CR) :-
     president(T,_,CR),
     eligible(T,_,CR2), CR2 > CR.
 
-:- betterPresident(T,_).
+:- betterPresident(T,_). *%
 
 % To show the president that might be eligible for a certain thesis.
 %showEligible(T,P,CR) :- eligible(T,P,CR), T = t2.

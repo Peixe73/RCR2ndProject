@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "description": "Documentation: https://github.com/potassco/guide/releases/download/v2.2.0/guide.pdf",
     "author": "John Doe",
-    "additionalFiles": ["./Datasets/Dataset3.lp"],
+    "additionalFiles": ["./Datasets/sample5.lp"],
     "disableFeatures":{
         "syntaxChecking":"false",
         "orderErrors":"false",
