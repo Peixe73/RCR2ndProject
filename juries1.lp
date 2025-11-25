@@ -34,6 +34,15 @@ categoryRank(assistant, 1).
 
 presidentNeedsToBeFromComission(T) :- thesis(T,P1,1), not prof(P1,_,_,_), mainEx(T,P,_), prof(P,_,_,0).
 
+supRank(T,CR1) :- thesis(T,S,_),     prof(S,C,_,_), categoryRank(C,CR1).
+mainRank(T,CR2):- mainEx(T,E,C), categoryRank(C,CR2).
+
+hasMinEligibleRankForPresident(T,P) :-
+    prof(P,C,_,_),
+    categoryRank(C,CR),
+    thesis(T,_,_),
+    CR >=  #max { CR2 : supRank(T,CR2); CR3 : mainRank(T,CR3) }.
+
 sameSectionAsSupervisor(T,P) :-
     thesis(T,S,_),
     prof(S,_,SecS,_),
@@ -46,8 +55,6 @@ sameSectionAsMainEx(T,P) :-
     prof(P,_,SecP,_),
     SecP = SecE.
 
-
-
 eligible(T,P,CR) :-
 	thesis(T,_,_),
     prof(P,C,Sec,_),
@@ -57,6 +64,7 @@ eligible(T,P,CR) :-
     not mainEx(T,P,_),
     not sameSectionAsSupervisor(T,P),
     not sameSectionAsMainEx(T,P),
+    hasMinEligibleRankForPresident(T,P),
     not limit(P,0). % Excluding professors that cannot be president because of limit 0.
 
 %#show eligible/3.
@@ -152,6 +160,8 @@ eligibleOutsideSection(T,P,CR) :-
 
 %* 5th Try *%
 % Compute max category among remaining eligible presidents
+
+%* pq é q temos de fazer isto sequer?
 maxEligible(T, MaxCR) :-
     MaxCR = #max { CR : eligibleToBePresident(T,P,CR) },
     #count { P : eligibleToBePresident(T,P,CR) } > 0,
@@ -169,15 +179,9 @@ maxEligibleCandidate(T,P,CR) :-
    CR < MaxCR,
    #count { P2 : maxEligibleCandidate(T,P2,CR2) } > 0,
    #count { P3 : eligibleToBePresident(T,P3,CR3) } > 0. 
+*%
 
 
 %#show presidentReadable/3.
 
 #show president/3.
-%#show eligible/3.
-%#show maxEligibleCandidate/3.
-%#show maxEligible/2.
-%#show eligibleToBePresident/3.
-%#show presidentNeedsToBeFromComission/1.
-%#show sameSectionAsMainEx/2.
-%#show sameSectionAsSupervisor/2.

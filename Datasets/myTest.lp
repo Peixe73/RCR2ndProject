@@ -49,12 +49,29 @@ prof(p141,associate,section2,1).
 prof(p142,associate,section2,0).
 prof(p143,assistant,section1,0).
 
+thesis(t10000,p146,1).
+coSup(t10000,p125).
+thesis(t10001,p147,1).
+coSup(t10001,p120).
+thesis(t10002,p136,0).
+thesis(t10003,p103,0).
+thesis(t10004,p148,1).
+coSup(t10004,p118).
+
+thesis(t10006,p126,0).
+coSup(t10006,p132).
+
+thesis(t10056,p118,0).
 
 
 
-thesis(t10005,p149,1).
+mainEx(t10000,p136,assistant).
+mainEx(t10001,p140,assistant).
+mainEx(t10002,p162,assistant).
+mainEx(t10003,p163,assistant).
+mainEx(t10004,p133,assistant).
 
+mainEx(t10006,p164,associate).
 
+mainEx(t10056,p201,full).
 
-
-mainEx(t10005,p143,assistant).
