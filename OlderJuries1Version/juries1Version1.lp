@@ -43,7 +43,7 @@ categoryRank(assistant, 1).
 
 %* 3 -> Some professors have a limit of the number of theses they can be assigned to as president. *%
 %* Need to probably test edge cases like limit(P, 0) *%
-:- president(T,P,CR), limit(P,L), L > 0, #count { T1 : president(T1,P,CR1) } > L.
+:- president(T,P,CR), limit(P,L), #count { T1 : president(T1,P,CR1) } > L.
 
 %* 4 -> There is a special category of theses, realized in a company, with a supervisor from outside of the
  department, where at least one of the jury members must be from the scientific commission of the
@@ -62,7 +62,7 @@ categoryRank(assistant, 1).
 
 % Now, we also need to pick the president with the highest category possible for each thesis.
 % 1st Try -> We do this by maximizing the global category rank of all the selected presidents. Probably not desired.
-#maximize { CR,T,P : president(T,P,CR) }.
+%#maximize { CR,T,P : president(T,P,CR) }.
 
 %* 2nd Try -> Highest Rank per thesis*%
 %* This means that we first need to define the professors eligible for each thesis. Maybe not efficient, because we do the max for every possible case *%
@@ -76,4 +76,7 @@ categoryRank(assistant, 1).
 
 %#show presidentReadable/3.
 
-#show president/3.
+pres(T,P) :- president(T,P,_).
+
+%#show president/3.
+#show pres/2.

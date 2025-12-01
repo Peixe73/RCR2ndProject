@@ -46,13 +46,15 @@ needsCommission(T) :-
    mainEx(T,E,_), not prof(E,_,_,1),
    president(T,P,_), not prof(P,_,_,1).
 
+% 5 Condição
+
 :- president(T,P,CRP), thesis(T,S,_),
    prof(S,CS,_,_), categoryRank(CS,CRS), CRP < CRS.
 
 :- president(T,P,CRP), mainEx(T,E,_),
    prof(E,CE,_,_), categoryRank(CE,CRE), CRP < CRE.
 
-#maximize { CR,T,P : president(T,P,CR) }.
+%#maximize { CR,T,P : president(T,P,CR) }.
 
 %* betterPresident(T,CR) :-
     president(T,_,CR),
@@ -65,5 +67,7 @@ needsCommission(T) :-
 %#show showEligible/3.
 
 
-#show president/3.
+%#show president/3.
 %#show eligible/3.
+pres(T,P) :- president(T,P,_).
+#show pres/2.
