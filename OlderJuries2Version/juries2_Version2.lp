@@ -70,9 +70,6 @@ eligible(T,P,CR) :-
 %#show eligible/3.
 
 
-% 1 { president(T,P,CR) : prof(P,C,_,_), categoryRank(C,CR), not thesis(T,P,_), not coSup(T,P), not mainEx(T,P,_), not limit(P,0) } 1 :- thesis(T,_,_).
-
-
 eligibleComission(T,P,CR) :-
     eligible(T,P,CR),
     prof(P,_,_,1).
@@ -126,10 +123,6 @@ eligibleOutsideSection(T,P,CR) :-
  department, where at least one of the jury members must be from the scientific commission of the
  course (either the appointed main examiner or the president). *%
 
-%* First Try (No answer because i think i am saying that both need to be from scientific commision, or because of the not prof section) *%
-%* :- thesis(T,S,1), not prof(S,_,_,_), president(T,P,_), prof(P,_,_,0).
-:- thesis(T,S,1), not prof(S,_,_,_), mainEx(T,E,_), prof(E,_,_,0). *%
-
 %* Second Try (Prohibiting both the president and the main examiner not being in the comission, so it only leaves the cases where at least one of them is present)*%
 :- thesis(T,S,1), not prof(S,_,_,_), president(T,P,_), mainEx(T,E,_), prof(P,_,_,0), prof(E,_,_,0).
 
@@ -137,61 +130,7 @@ eligibleOutsideSection(T,P,CR) :-
 %* First Try (Conflict with the Highest Category Rulling) *%
 %:- president(T,P,CRP), thesis(T, S,_), prof(S,CS,_,_), categoryRank(CS, CRS), CRP < CRS.
 %:- president(T,P,CRP), thesis(T,_,_), mainEx(T,E,_), prof(E,CE,_,_), categoryRank(CE, CRE), CRP < CRE.
-%* 2nd Try *%
-% ????
 
-% Now, we also need to pick the president with the highest category possible for each thesis.
-% 1st Try -> We do this by maximizing the global category rank of all the selected presidents. Probably not desired.
-% #maximize { CR,T,P : president(T,P,CR) }.
-
-%* 2nd Try -> Highest Rank per thesis*%
-%* This means that we first need to define the professors eligible for each thesis. Maybe not efficient, because we do the max for every possible case *%
-%maxRank(T,MaxR) :- MaxR = #max { CR : prof(P,C,_,_), categoryRank(C,CR), not thesis(T,P,_), not coSup(T,P), not mainEx(T,P,_) }, thesis(T,_,_).
-%:- president(T,P,CR), maxRank(T,MaxR), CR < MaxR.
-
-%* 3rd Try -> Highest Rank per Thesis (same concept, but trying to refute all possible cases where there exist another case better than the ones we have) *%
-%higherRankAvailable(T) :- president(T,P,CR), prof(P2,C2,_,_), categoryRank(C2,CR2), CR2 > CR, not thesis(T,P2,_), not coSup(T,P2), not mainEx(T,P2,_).
-
-%:- higherRankAvailable(T).
-
-%* 4th Try *%
-%* This seems to work as intended, however it shows other models besides the ones that are maximum ones. Also, on the bigger dataset it isn't instant, which maybe isn't good. *%
-% #maximize { CR,T : president(T,P,CR) }.
-
-%* 5th Try *%
-% Compute max category among remaining eligible presidents
-
-%* pq é q temos de fazer isto sequer?
-maxEligible(T, MaxCR) :-
-    MaxCR = #max { CR : eligibleToBePresident(T,P,CR) },
-    #count { P : eligibleToBePresident(T,P,CR) } > 0,
-    thesis(T,_,_).
-% The count is for ensuring there is at least one candidate.
-
-maxEligibleCandidate(T,P,CR) :-
-    eligibleToBePresident(T,P,CR),
-    maxEligible(T,MaxCR),
-    CR = MaxCR.
-% Enforce that only max category presidents are chosen
-
-:- president(T,P,CR),
-   maxEligible(T,MaxCR),
-   CR < MaxCR,
-   #count { P2 : maxEligibleCandidate(T,P2,CR2) } > 0,
-   #count { P3 : eligibleToBePresident(T,P3,CR3) } > 0. 
-*%
-
-
-%#show presidentReadable/3.
-
-%#show president/3.
-%#show eligible/3.
-%#show maxEligibleCandidate/3.
-%#show maxEligible/2.
-%#show eligibleToBePresident/3.
-%#show presidentNeedsToBeFromComission/1.
-%#show sameSectionAsMainEx/2.
-%#show sameSectionAsSupervisor/2.
 
 % --- alias for readability: president chosen earlier has form president(T,P,CR) ---
 pres(T,P) :- president(T,P,_).
@@ -205,14 +144,16 @@ count_main(P,NM) :- isProf(P), NM = #count { T : mainEx(T,P,_) }.
 count_sup(P,NS)  :- isProf(P), NS = #count { T : thesis(T,P,_) }.
 
 % effort: president -> 1, supervisor -> 1, main examiner -> 2
+% --- effort 
 effort(P,E) :- count_pres(P,NP), count_main(P,NM), count_sup(P,NS), E = NP + 2*NM + NS.
 
-% square each professor's effort
-effort_sq(P,S) :- effort(P,E), S = E*E.
+% minimize imbalance 
+maxEff(Max) :- Max = #max { E,P : effort(P,E) }.
+minEff(Min) :- Min = #min { E,P : effort(P,E) }.
+imbalance(D) :- maxEff(Max), minEff(Min), D = Max - Min.
+#minimize { D@1 : imbalance(D) }.
 
-% minimize sum of squared efforts (equivalent to minimizing quadratic error)
-#minimize { S : effort_sq(P,S) }.
+% atMax(P) :- effort(P,E), maxEff(Max), E = Max.
+% #minimize { 1,P : atMax(P) }.
 
-% output format similar to problem statement: pres(t...,p...)
 #show pres/2.
-%#show hasMinEligibleRankForPresident/2.

@@ -34,7 +34,6 @@ categoryRank(assistant, 1).
 
 presidentNeedsToBeFromComission(T) :- thesis(T,P1,1), not prof(P1,_,_,_), mainEx(T,P,_), prof(P,_,_,0).
 
-
 supRank(T,CR1) :- thesis(T,S,_), prof(S,C,_,_), categoryRank(C,CR1).
 mainRank(T,CR2):- mainEx(T,E,C), categoryRank(C,CR2).
 
@@ -43,23 +42,6 @@ hasMinEligibleRankForPresident(T,P) :-
     categoryRank(C,CR),
     thesis(T,_,_),
     CR >=  #max { CR2 : supRank(T,CR2); CR3 : mainRank(T,CR3) }.
-
-
-%P -> Pres, S -> Sup
-%*
-hasMinEligibleRankForPresident(T,P) :-
-    thesis(T,S,_),
-
-    prof(P,C,_,_),
-    prof(S,C1,_,_),
-
-    mainEx(T,E,C2),
-    categoryRank(C,CR),
-    categoryRank(C1,CR1),
-    categoryRank(C2,CR2),
-    CR >= CR1,
-    CR >= CR2.
-*%
 
 sameSectionAsSupervisor(T,P) :-
     thesis(T,S,_),
@@ -115,28 +97,23 @@ count_pres(P,NP) :- isProf(P), NP = #count { T : pres(T,P) }.
 count_main(P,NM) :- isProf(P), NM = #count { T : mainEx(T,P,_) }.
 count_sup(P,NS)  :- isProf(P), NS = #count { T : thesis(T,P,_) }.
 
-
 % effort: president -> 1, supervisor -> 1, main examiner -> 2
 % --- effort 
 effort(P,E) :- count_pres(P,NP), count_main(P,NM), count_sup(P,NS), E = NP + 2*NM + NS.
 
-
 % total number of professors
 nProf(N) :- N = #count { P : isProf(P) }.
-nThesis(N) :- N = #count{T : thesis(T,_,_)}.
 
 %total number of thesis
 
-
 % total effort
-%totalEff(T) :- T = #sum { E,P : effort(P,E) }.
-totalEff(T) :- nThesis(N), T = N*4.
+totalEff(T) :- T = #sum { E,P : effort(P,E) }.
 
-scale(1).   % to avoid fractions
+scale(1000).   % to avoid fractions
 
 maxAvgBound(Max) :-
-    totalEff(T),
-    Max = T.
+    totalEff(T), scale(S),
+    Max = T*S.
 
 avgCandidate(A) :-
     maxAvgBound(Max),
@@ -151,17 +128,17 @@ avgCandidate(A) :-
 
 avgEffScaled(A) :-
     avgCandidate(A),
-    totalEff(T), nProf(N),
-    A  = T/N.
+    totalEff(T), nProf(N), scale(S),
+    A  = T*S/N.
 
 % deviation for each professor: (E - A)^2
 dev_sq(P,DS) :-
-    effort(P,E), avgEffScaled(A),
-    DS = (E - A) * (E - A).
+    effort(P,E), avgEffScaled(A), scale(S),
+    DS = (E*S - A) * (E*S - A).
 
 % minimize total deviation
 #minimize { DS : dev_sq(P,DS) }.
 
 #show pres/2.
-%#show totalEff/1.
-%#show effort/2.
+#show totalEff/1.
+#show effort/2.

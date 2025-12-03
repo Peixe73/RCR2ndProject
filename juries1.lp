@@ -34,7 +34,6 @@ categoryRank(assistant, 1).
 
 presidentNeedsToBeFromComission(T) :- thesis(T,P1,1), not prof(P1,_,_,_), mainEx(T,P,_), prof(P,_,_,0).
 
-
 supRank(T,CR1) :- thesis(T,S,_), prof(S,C,_,_), categoryRank(C,CR1).
 mainRank(T,CR2):- mainEx(T,E,C), categoryRank(C,CR2).
 
@@ -43,7 +42,6 @@ hasMinEligibleRankForPresident(T,P) :-
     categoryRank(C,CR),
     thesis(T,_,_),
     CR >=  #max { CR2 : supRank(T,CR2); CR3 : mainRank(T,CR3) }.
-
 
 sameSectionAsSupervisor(T,P) :-
     thesis(T,S,_),
