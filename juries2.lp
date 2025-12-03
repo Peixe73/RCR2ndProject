@@ -131,7 +131,6 @@ eligibleOutsideSection(T,P,CR) :-
 %:- president(T,P,CRP), thesis(T, S,_), prof(S,CS,_,_), categoryRank(CS, CRS), CRP < CRS.
 %:- president(T,P,CRP), thesis(T,_,_), mainEx(T,E,_), prof(E,CE,_,_), categoryRank(CE, CRE), CRP < CRE.
 
-%* pq é q temos de fazer isto sequer?*%
 
 % --- alias for readability: president chosen earlier has form president(T,P,CR) ---
 pres(T,P) :- president(T,P,_).
@@ -148,7 +147,7 @@ count_sup(P,NS)  :- isProf(P), NS = #count { T : thesis(T,P,_) }.
 % --- effort 
 effort(P,E) :- count_pres(P,NP), count_main(P,NM), count_sup(P,NS), E = NP + 2*NM + NS.
 
-% Option A: minimize imbalance (recommended for speed)
+% minimize imbalance 
 maxEff(Max) :- Max = #max { E,P : effort(P,E) }.
 minEff(Min) :- Min = #min { E,P : effort(P,E) }.
 imbalance(D) :- maxEff(Max), minEff(Min), D = Max - Min.
