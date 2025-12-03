@@ -85,6 +85,7 @@ eligibleToBePresident(T,P,CR) :-
 
 1 { president(T,P,CR) : eligibleToBePresident(T,P,CR) } 1 :- thesis(T,_,_).
 %* 2 -> If the supervisor or the main examiner are from the department, then the president must not be from the same section of the department *%
+:- limit(P,L), L > 0, #count { T : pres(T,P) } > L.
 
 % --- alias for readability: president chosen earlier has form president(T,P,CR) ---
 pres(T,P) :- president(T,P,_).
@@ -140,5 +141,5 @@ dev_sq(P,DS) :-
 #minimize { DS : dev_sq(P,DS) }.
 
 #show pres/2.
-#show totalEff/1.
-#show effort/2.
+%#show totalEff/1.
+%#show effort/2.
